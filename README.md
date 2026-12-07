@@ -34,7 +34,7 @@ cd /Users/apple/Documents/learning
 # Option 0: Generic browser interface
 python3 -m pip install -r requirements.txt
 python3 web_app.py
-# Open http://127.0.0.1:5000
+# Open http://127.0.0.1:8001
 
 # Option 1: Interactive menu (easiest)
 python3 interactive_tracker.py

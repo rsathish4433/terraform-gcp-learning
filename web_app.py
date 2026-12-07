@@ -166,6 +166,6 @@ app = create_app()
 if __name__ == "__main__":
     app.run(
         host=os.environ.get("TRACKER_HOST", "127.0.0.1"),
-        port=int(os.environ.get("TRACKER_PORT", "5000")),
+        port=int(os.environ.get("TRACKER_PORT", "8001")),
         debug=os.environ.get("TRACKER_DEBUG", "").lower() == "true",
     )

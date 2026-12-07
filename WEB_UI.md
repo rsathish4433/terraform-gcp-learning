@@ -11,7 +11,7 @@ python3 -m pip install -r requirements.txt
 python3 web_app.py
 ```
 
-Open <http://127.0.0.1:5000>.
+Open <http://127.0.0.1:8001>.
 
 The original CLI remains available:
 
@@ -35,7 +35,7 @@ python3 web_app.py
 Optional runtime settings:
 
 - `TRACKER_HOST` (default `127.0.0.1`)
-- `TRACKER_PORT` (default `5000`)
+- `TRACKER_PORT` (default `8001`)
 - `TRACKER_DEBUG=true` enables Flask debug mode
 - `TRACKER_SECRET_KEY` should be set when the app is exposed beyond local use
 
