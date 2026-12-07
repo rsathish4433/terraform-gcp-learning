@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Personal growth, clearly tracked</p>
+        <h1>{{ app_title }}</h1>
+        <p>{{ app_subtitle }}</p>
+      </div>
+      <a class="quiet-button" href="#new-entry">Add an entry</a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages" role="status">
+          {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="stats" aria-label="Progress summary">
+      <article class="stat">
+        <span>Days logged</span>
+        <strong>{{ summary.total_days_logged }}</strong>
+      </article>
+      <article class="stat">
+        <span>Exercise completion</span>
+        <strong>{{ "%.0f"|format(summary.completion_percentage) }}%</strong>
+        <small>{{ summary.completed_exercises }} of {{ summary.total_exercises }}</small>
+      </article>
+      <article class="stat">
+        <span>Time invested</span>
+        <strong>{{ "%.1f"|format(summary.total_time_spent_hours) }}h</strong>
+      </article>
+      <article class="stat">
+        <span>Resources</span>
+        <strong>{{ summary.total_gcp_resources }}</strong>
+      </article>
+      <article class="stat">
+        <span>Commits</span>
+        <strong>{{ summary.total_commits }}</strong>
+      </article>
+    </section>
+
+    <main class="content-grid">
+      <section class="panel entry-panel" id="new-entry">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">New entry</p>
+            <h2>What did you work on?</h2>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Entry type">
+          <button class="tab active" data-form="daily" type="button">Daily progress</button>
+          <button class="tab" data-form="exercise" type="button">Exercise</button>
+          <button class="tab" data-form="resource" type="button">Resource</button>
+          <button class="tab" data-form="note" type="button">Note</button>
+          <button class="tab" data-form="commit" type="button">Commit</button>
+        </div>
+
+        <form class="entry-form active" data-entry="daily" action="{{ url_for('add_entry') }}" method="post">
+          <input type="hidden" name="entry_type" value="daily">
+          <div class="form-grid">
+            <label>Day number<input name="day_number" type="number" min="1" required></label>
+            <label>Status<select name="status"><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="pending">Pending</option></select></label>
+            <label class="wide">Topic or goal<input name="topic" required placeholder="What did you focus on?"></label>
+            <label>Time spent (minutes)<input name="time_spent" type="number" min="0" value="0"></label>
+            <label class="wide">Notes<textarea name="notes" rows="3" placeholder="Key outcomes, blockers, or next steps"></textarea></label>
+          </div>
+          <button class="primary-button" type="submit">Save daily progress</button>
+        </form>
+
+        <form class="entry-form" data-entry="exercise" action="{{ url_for('add_entry') }}" method="post">
+          <input type="hidden" name="entry_type" value="exercise">
+          <div class="form-grid">
+            <label>Day number<input name="day_number" type="number" min="1" required></label>
+            <label>Status<select name="status"><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="pending">Pending</option></select></label>
+            <label class="wide">Exercise name<input name="exercise_name" required placeholder="What did you build or practice?"></label>
+            <label>Code link or path<input name="code_link" placeholder="Repository, file, or URL"></label>
+            <label>Related commit<input name="git_commit"></label>
+            <label>Time (minutes)<input name="time_to_complete" type="number" min="0" value="0"></label>
+            <label class="wide">Issues and lessons<textarea name="issues_faced" rows="3"></textarea></label>
+          </div>
+          <button class="primary-button" type="submit">Save exercise</button>
+        </form>
+
+        <form class="entry-form" data-entry="resource" action="{{ url_for('add_entry') }}" method="post">
+          <input type="hidden" name="entry_type" value="resource">
+          <div class="form-grid">
+            <label>Day number<input name="day_number" type="number" min="1" required></label>
+            <label>Resource type<input name="resource_type" required placeholder="API, VM, database, notebook…"></label>
+            <label class="wide">Resource name<input name="resource_name" required></label>
+            <label>Resource ID<input name="resource_id"></label>
+            <label>Project or context<input name="project_id"></label>
+            <label class="wide">Notes<textarea name="notes" rows="3"></textarea></label>
+          </div>
+          <button class="primary-button" type="submit">Save resource</button>
+        </form>
+
+        <form class="entry-form" data-entry="note" action="{{ url_for('add_entry') }}" method="post">
+          <input type="hidden" name="entry_type" value="note">
+          <div class="form-grid">
+            <label>Day number<input name="day_number" type="number" min="1" required></label>
+            <label>Importance<select name="importance"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></label>
+            <label class="wide">Topic<input name="topic" required></label>
+            <label class="wide">Category<input name="category" value="general"></label>
+            <label class="wide">Note<textarea name="note" rows="5" required placeholder="Capture the concept in your own words"></textarea></label>
+          </div>
+          <button class="primary-button" type="submit">Save note</button>
+        </form>
+
+        <form class="entry-form" data-entry="commit" action="{{ url_for('add_entry') }}" method="post">
+          <input type="hidden" name="entry_type" value="commit">
+          <div class="form-grid">
+            <label>Day number<input name="day_number" type="number" min="1" required></label>
+            <label>Files changed<input name="file_changes" type="number" min="0" value="0"></label>
+            <label class="wide">Commit hash<input name="commit_hash" required></label>
+            <label class="wide">Commit message<input name="commit_message" required></label>
+          </div>
+          <button class="primary-button" type="submit">Save commit</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Timeline</p>
+            <h2>Recent activity</h2>
+          </div>
+        </div>
+        <div class="activity-list">
+          {% for activity in activities %}
+            <article class="activity">
+              <div class="activity-dot"></div>
+              <div>
+                <div class="activity-title">{{ activity.name }}</div>
+                <div class="activity-meta">Day {{ activity.day_number }} · {{ activity.type }} · {{ activity.created_at[:10] }}</div>
+              </div>
+              <span class="status {{ activity.status }}">{{ activity.status|replace('_', ' ') }}</span>
+            </article>
+          {% else %}
+            <p class="empty-state">Your activity timeline will appear here after the first entry.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

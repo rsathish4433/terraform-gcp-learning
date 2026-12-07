@@ -2,6 +2,10 @@
 
 A comprehensive **50-day learning plan** with an **integrated activity tracking system** for mastering Terraform and Google Cloud Platform.
 
+> The original Terraform/GCP learning material and CLI are preserved. A generic,
+> configurable web UI is also available for entering and reviewing tracker data.
+> See [WEB_UI.md](./WEB_UI.md).
+
 ## 🎯 What You Have
 
 ### ✅ Complete Package
@@ -26,6 +30,11 @@ A comprehensive **50-day learning plan** with an **integrated activity tracking 
 
 ```bash
 cd /Users/apple/Documents/learning
+
+# Option 0: Generic browser interface
+python3 -m pip install -r requirements.txt
+python3 web_app.py
+# Open http://127.0.0.1:5000
 
 # Option 1: Interactive menu (easiest)
 python3 interactive_tracker.py
